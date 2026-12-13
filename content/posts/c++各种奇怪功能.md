@@ -39,7 +39,7 @@ typedef struct {
     uint16_t reserved2;      // 保留
     uint32_t data_offset;    // 图像数据起始偏移
 } BMPFileHeader;
- 
+
 typedef struct {
     uint32_t biSize;         // 本结构大小(40字节)
     int32_t biWidth;         // 图像宽度（像素）
@@ -129,10 +129,7 @@ int main() {
     out.write(reinterpret_cast<char*>(&file),sizeof(file));
     out.write(reinterpret_cast<char*>(ans.data()), ans.size() * 2);
     return 0;
-
 ```
-
-
 
 ## sizeof
 
@@ -164,6 +161,8 @@ int main() {
 
 - 指针指向数组之后，可以直接用 `p[x]` 调用数组里面的元素，`p[2]` 等价于 `*(p+2)`。
 
+- 专门指向数组的指针：`int (*p)[30]`，事实上与二维数组类似，其指向二维数组的某一行，如 `int arr[2][30];p=&arr[0]` 就是相当于这个指针指向数组 `arr` ，`p[i][j]` 或 `(*(p+i))[j]` 即可调用里面的值。
+
 多级指针：
 
 - 可以用指针指向指针。`int **pp = &p`，pp 为二维数组， `**pp` 即指向 a 的值。
@@ -171,5 +170,20 @@ int main() {
 函数指针：
 
 - `int (*funcPtr)(int, int) = function_name`：定义一个指针指向一个函数，`int,int` 为这个函数的参数，这个指针可以作为函数的参数，也可以当成函数直接调用（语法糖）。
+- 注意另一种写法 `int *funcPtr(int, int)`，这本质上只是声明一个函数，而这个函数的返回值为 `int*`。
 
 指针与动态内存管理：
+
+- `int *p = new int(10);` 这句代码讲的是用 new 定义了一个动态 `int` 内存，赋值为 $10$，并把其地址赋给 $p$。
+
+- `int *p = new int[10];`，这句代码讲的是用 new 定义了一个动态的内存，并返回一个指针赋值给 p。删除动态内存的时候用 `delete[] p`。
+
+- `int **p = new int*[10];`，这句代码讲的是用 new 定义了一个指向一个“有 $10$ 个元素，每个元素是一个指针"中第 $0$ 个元素的指针，并赋值给 p。显然，这每个元素还没有被分配内存，因此要接着对每个元素分配内存：`p[i]=new int [30]`，这样就得到了一个 $10\times 30$ 的数组。删除动态内存的时候要先把 p 中每个元素的内存删掉，再删掉 p，即先 `delete[] p[i]`，再 `delete[] p`。new 和 delete 的搭配满足 `new[]` 必须搭配 `delete[]`。
+
+## 字符串 str 函数
+
+注意 char 数组不能直接用等于号把一个数组赋值给另一个数组！！！！！！！
+
+### strcpy
+
+`strcpy(a,b)`，把整个 b 复制到 a 中。

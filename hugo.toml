@@ -130,6 +130,17 @@ paginate = 10
     # 数学公式原样透传给 MathJax。
     # 不开的话 Goldmark 会把公式里的 LaTeX 换行命令 \\ 当成反斜杠转义吃掉，
     # 导致 $$...$$ 多行公式在网页上不换行。开启后公式内容不做 Markdown 处理。
+    #
+    # 注意：Hugo 的 passthrough 是在「段落」里识别 $$...$$ 的，所以一个公式块必须
+    # 是同一个段落（中间不能有空行），也不能出现会另起段落/标题的行——最常见的就是
+    # 单独一行的 =（会被当成 Setext 标题下划线，把公式拆成两半）。
+    # 写矩阵时：
+    #   $$             <- 下面不要空行
+    #   \begin{bmatrix}
+    #   ...
+    #   \end{bmatrix} =   <- = 放在行尾，不要单独占一行
+    #   ...
+    #   $$             <- 上面不要空行
     [markup.goldmark.extensions.passthrough]
       enable = true
       [markup.goldmark.extensions.passthrough.delimiters]
